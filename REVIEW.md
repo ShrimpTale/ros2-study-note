@@ -1,6 +1,6 @@
 # 复习路线（1 → 8）
 
-按顺序走，每步只看一个文件：先读注释，再对着代码看一遍，最后回答文末的自测题。
+按课程分两章：第二章节点、第三章话题。每步只看一个文件：先读注释，再对着代码看一遍，最后回答文末的自测题。
 标题链接直接跳到 GitHub 上对应的行，不用在目录里翻。
 
 预计用时：40 分钟（第 1–5 步约 25 分钟，第 6–8 步约 15 分钟）。
@@ -9,7 +9,9 @@
 
 ---
 
-## 第 1 步 · 一个节点最小能有多小
+## 第二章 节点
+
+### 第 1 步 · 一个节点最小能有多小（2.1.1）
 
 [`01-chapt2-节点基础/ros2_python_node.py` L7–L21](01-chapt2-节点基础/ros2_python_node.py#L7-L21) · 21 行 · 2026-10-20
 
@@ -25,7 +27,7 @@
 
 ---
 
-## 第 2 步 · 把节点搬进功能包
+### 第 2 步 · 把节点搬进功能包（2.2）
 
 [`.../demo_python_pkg/python_node.py` L7–L19](01-chapt2-节点基础/chapt2_ws/src/demo_python_pkg/demo_python_pkg/python_node.py#L7-L19) · 22 行 · 2026-10-22
 
@@ -44,7 +46,7 @@
 
 ---
 
-## 第 3 步 · 写一个自定义节点类
+### 第 3 步 · 写一个自定义节点类（2.5.1）
 
 [`.../person_node.py` L8–L26](01-chapt2-节点基础/chapt2_ws/src/demo_python_pkg/demo_python_pkg/person_node.py#L8-L26) · 40 行 · 2026-10-22（10-26 补的注释）
 
@@ -60,7 +62,7 @@
 
 ---
 
-## 第 4 步 · 再继承一层
+### 第 4 步 · 再继承一层（2.5.1）
 
 [`.../writer_node.py` L5–L10](01-chapt2-节点基础/chapt2_ws/src/demo_python_pkg/demo_python_pkg/writer_node.py#L5-L10) · 24 行 · 2026-10-22
 
@@ -76,7 +78,7 @@
 
 ---
 
-## 第 5 步 · 线程：为什么不能直接调下载
+### 第 5 步 · 线程：为什么不能直接调下载（2.5.3.1）
 
 [`.../learn_thread.py` L15–L24](01-chapt2-节点基础/chapt2_ws/src/demo_python_pkg/demo_python_pkg/learn_thread.py#L15-L24) · 37 行 · 2026-10-26
 
@@ -92,7 +94,9 @@
 
 ---
 
-## 第 6 步 · 话题节点模板
+## 第三章 话题
+
+### 第 6 步 · 话题节点模板（不在课程里，自己抄的）
 
 [`02-chapt3-话题/muban.py` L4–L13](02-chapt3-话题/muban.py#L4-L13) · 13 行 · 2026-10-26
 
@@ -107,7 +111,7 @@
 
 ---
 
-## 第 7 步 · 发布者：队列 + 定时器
+### 第 7 步 · 发布者：队列 + 定时器（3.2.1）
 
 [`.../novel_pub_node.py` L9–L45](02-chapt3-话题/topic_ws/src/demo_python_topic/demo_python_topic/novel_pub_node.py#L9-L45) · 62 行 · 2026-10-29
 
@@ -124,7 +128,7 @@
 
 ---
 
-## 第 8 步 · 订阅者：收进队列，另开线程朗读
+### 第 8 步 · 订阅者：收进队列，另开线程朗读（3.2.2）
 
 [`.../novel_sub_node.py` L16–L54](02-chapt3-话题/topic_ws/src/demo_python_topic/demo_python_topic/novel_sub_node.py#L16-L54) · 60 行 · 2026-11-29
 
