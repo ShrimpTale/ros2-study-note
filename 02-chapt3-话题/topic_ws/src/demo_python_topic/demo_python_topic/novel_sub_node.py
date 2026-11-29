@@ -1,6 +1,5 @@
 import espeaking
 import rclpy
-import requests
 from rclpy.node import Node
 from example_interfaces.msg import String
 
