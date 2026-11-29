@@ -142,3 +142,18 @@
 - 三处跑之前要改：`import espeaking` 应为 `espeakng`；空队列里的 `rclpy.sleep(1)` 应为 `time.sleep(1)`（`rclpy` 没有 `sleep`）；文件末尾没有 `if __name__ == '__main__': main()`，`setup.py` 也还没注册这个节点，所以现在 `ros2 run` 起不来。
 
 自测：朗读为什么必须单开线程？直接写在 `novel_callback` 里会怎样？
+
+---
+
+### 3.3.2 · 订阅 pose 实现闭环控制
+
+**目标**：订阅 `/turtle1/pose` 拿海龟的位置和朝向，再把 `/turtle1/cmd_vel` 发回去，用反馈修正轨迹——和 3.3.1 的"开环发固定速度"对照。
+
+要点：
+
+- `turtlesim/msg/Pose` 带 `x` / `y` / `theta` / `linear_velocity` / `angular_velocity`；`geometry_msgs/msg/Twist` 平面运动只用 `linear.x` 和 `angular.z`。
+- 一收一发：`create_subscription(Pose, '/turtle1/pose', self.pose_callback, 10)` + `create_publisher(Twist, '/turtle1/cmd_vel', 10)`。
+- 闭环的核心是把"想要的"减"现在的"当误差：误差大就多转、误差小就少转，接近 0 就直走；3.3.1 是写死角速度，走成什么样取决于起点。
+- 角度差要归一化到 [-π, π]，否则从 179° 转到 -179° 会绕一大圈。
+
+自测：为什么角速度要用 `pose.theta` 的误差算，而不是像 3.3.1 那样写死一个常数？
