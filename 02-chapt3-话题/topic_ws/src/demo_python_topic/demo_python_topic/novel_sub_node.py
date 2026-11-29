@@ -25,6 +25,8 @@ class NovelSubNode(Node):
 
         self.speech_thread=threading.Thread(target=self.speech_thread)
         #开一个线程给读小说功能                   ↑目标函数      ↑是speech_thread函数
+        self.speech_thread.start()
+        #线程不会自己启动，需要调用start()方法手动开启
 
     def novel_callback(self,msg):
         self.novel_queue.put(msg.data)

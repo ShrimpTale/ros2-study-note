@@ -26,7 +26,8 @@ class Download:
         #                ↓                     ↓
         #         这个线程要执行什么函数     传入要执行函数的参数
 
-        thread.start()#启动线程
+        thread.start()
+        #线程不会自己启动，需要调用start()方法手动开启
 
 
 def world_count(url,result):
