@@ -124,57 +124,17 @@
 
 ---
 
-## 第 8 步 · 订阅者：回调里拿到的是什么
+## 第 8 步 · 订阅者：收进队列，另开线程朗读
 
-[`.../novel_sub_node.py` L8–L29](02-chapt3-话题/topic_ws/src/demo_python_topic/demo_python_topic/novel_sub_node.py#L8-L29) · 29 行 · 2026-10-29（未完成）
+[`.../novel_sub_node.py` L16–L54](02-chapt3-话题/topic_ws/src/demo_python_topic/demo_python_topic/novel_sub_node.py#L16-L54) · 60 行 · 2026-11-29
 
-**目标**：`create_subscription` 四个参数 + 回调签名。
+**目标**：订阅 `novel` 话题，把收到的每一行放进队列；另一个线程不停取出来，交给 espeak 朗读。
 
 要点：
 
-- `self.create_subscription(String, 'novel', callback, 10)`：消息类型、话题名、回调、缓存。
-- 回调是 `def novel_callback(self, msg)`：`msg` 是消息对象，内容在 `msg.data`，所以要 `put(msg.data)` 而不是 `put(msg)`。
-- 模板还差最后三步没做完（注释里也记了）：`novel_callback` 少了 `self.`、没有 `__main__` 调用、`espeakng` 导入没用上。
+- `self.create_subscription(String, 'novel', self.novel_callback, 10)`：消息类型、话题名、回调、缓存。回调必须写成 `self.novel_callback`，裸写 `novel_callback` 就是未定义的名字。
+- 回调只做入队：`self.novel_queue.put(msg.data)`。`msg` 是消息对象，内容在 `msg.data`；回调跑在 executor 里，不能在里面干慢活。
+- 朗读单独开线程：`threading.Thread(target=self.speech_thread).start()`，循环 `while rclpy.ok()`：取队列 → `speaker.say()` → `speaker.wait_done()`；队列空时 `sleep(1)`，避免空转吃满 CPU。
+- 三处跑之前要改：`import espeaking` 应为 `espeakng`；空队列里的 `rclpy.sleep(1)` 应为 `time.sleep(1)`（`rclpy` 没有 `sleep`）；文件末尾没有 `if __name__ == '__main__': main()`，`setup.py` 也还没注册这个节点，所以现在 `ros2 run` 起不来。
 
-自测：把 `msg` 直接放进队列，后面取出来用会出什么问题？
-
----
-
-## 三个骨架（复习完扫一眼）
-
-```python
-# 最小节点
-rclpy.init()
-node = Node('python_node')
-rclpy.spin(node)
-rclpy.shutdown()
-```
-
-```python
-# 发布者
-self.pub = self.create_publisher(String, 'novel', 10)      # 类型 / 话题 / 缓存
-self.create_timer(5, self.timer_callback)                  # 秒数 / 回调
-msg = String(); msg.data = line; self.pub.publish(msg)
-```
-
-```python
-# 订阅者
-self.sub = self.create_subscription(String, 'novel', self.cb, 10)  # 类型 / 话题 / 回调 / 缓存
-def cb(self, msg):
-    self.queue.put(msg.data)                                # msg.data 才是内容
-```
-
-## 复习检查表
-
-- [ ] 不看书能写出最小节点的四行
-- [ ] 说清 `create_publisher` / `create_subscription` / `create_timer` 每个参数是什么
-- [ ] 说清 `setup.py` 里 `console_scripts` 那一行的 `:` 两边分别是什么
-- [ ] 说清为什么下载要另开线程、`target` 和 `args` 各放什么
-- [ ] 说清 `super().__init__(...)` 不做会怎样
-- [ ] 说清 `package.xml` 注释写在 `<?xml ?>` 前面为什么会让 colcon 装错包
-
-## 按需回看
-
-- 两个坑的来龙去脉：[`01-chapt2-节点基础/README.md`](01-chapt2-节点基础/README.md#踩过的坑都已修好记在这里)
-- 话题这章的问题：[`02-chapt3-话题/README.md`](02-chapt3-话题/README.md#还没做完的地方)
-- 全部已知问题汇总：[`README.md`](README.md#已知问题有意保留当作笔记)
+自测：朗读为什么必须单开线程？直接写在 `novel_callback` 里会怎样？
