@@ -42,12 +42,6 @@
         ├── package.xml
         └── setup.py
 ```
-## 已知问题（有意保留，当作笔记）
-
-1. `novel_sub_node.py` 第 14 行传的是 `novel_callback`（全局名不存在），应该是 `self.novel_callback`；文件也没有 `if __name__ == '__main__': main()`，`espeakng` 导入了没用——这篇停在"还差最后一步"。
-2. `person_node.py` 第 24 行 `self.get_logger().info("{self.name},{self.age}")` 少了 `f` 前缀，会原样打印。
-3. `demo_python_topic/package.xml` 里 `<depend>example_interfances</depend>` 拼错了（应为 `example_interfaces`）。
-4. 还写过一版 `writer_node_error.py`（`super().__init__(name, age, node_name)` 参数顺序反了），只在容器的 `install/` 里留着，没纳入仓库。
 
 ## License
 
