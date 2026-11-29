@@ -2,6 +2,7 @@ import rclpy
 import requests
 from rclpy.node import Node
 from example_interfaces.msg import String
+from queue import Queue
 #给发布者添加消息类型,多个线程可以安全地往里放任务、从里取任务
 
 class NovelPubNode(Node):
@@ -10,7 +11,7 @@ class NovelPubNode(Node):
         self.get_logger().info(f'{node_name}启动')
         #self是NovelPubNode的类，.get_logger()是这个类的方法
 
-        self.novels_queue =Queue[str]()#创建队列,要在调用之前创建。语法正确，警告为github解释器问题
+        self.novels_queue =Queue()#创建队列,要在调用之前创建
 
         self.novel_publisher=self.create_publisher(String,'novel',10)
         #创建发布者    ↓                               ↓      ↓     ↓
