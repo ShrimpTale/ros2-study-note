@@ -23,8 +23,8 @@
 
 ```text
 .
-├── REVIEW.md                          # 复习路线：1 → 8 步，要点 + 自测
-├── 01-chapt2-节点基础/                 # 第 2 章（第 1–5 步）
+├── REVIEW.md                          # 复习路线：按课程编号排
+├── 01-chapt2-节点基础/                 # 第 2 章（2.1.1–2.5.3.1）
 │   ├── README.md                     # 本章说明 + 踩过的坑
 │   ├── ros2_python_node.py           # 最早的散装练习（带 __main__）
 │   └── chapt2_ws/src/demo_python_pkg/
@@ -33,7 +33,7 @@
 │       ├── package.xml
 │       ├── setup.py                  # entry_points 在这里
 │       └── test/                     # ament 模板自带的三件套
-└── 02-chapt3-话题/                    # 第 3 章（第 6–8 步）
+└── 02-chapt3-话题/                    # 第 3 章（3.2.1 / 3.2.2）
     ├── README.md
     ├── muban.py                      # 话题节点模板
     └── topic_ws/src/demo_python_topic/
