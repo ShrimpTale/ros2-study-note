@@ -207,3 +207,43 @@ rosidl_generate_interfaces(${PROJECT_NAME}
 ```
 
 自测：`.srv` 里用了 `sensor_msgs/Image`，但 `package.xml` 忘了写 `<depend>sensor_msgs</depend>`，会在哪一步出问题？
+
+---
+
+### 4.2.2 · 人脸检测
+
+[`.../demo_python_service/demo_python_service/learn_face_detect.py` L1–L37](03-chapt4-service/chapt4_ws/src/demo_python_service/demo_python_service/learn_face_detect.py#L1-L37) · 40 行 · 2026-12-03
+
+**目标**：读 `resource/default.jpg`，用 `face_recognition` 找出人脸坐标，再用 OpenCV 画框显示。
+
+要点：
+
+- 图片路径不能写死：`get_package_share_directory('demo_python_service')` 取 install 后这个包的 share 目录，再 `os.path.join(..., 'resource/default.jpg')`；那个 jpg 是 `setup.py` 的 `data_files` 在 build 时拷进去的，不写那行运行时找不到图。
+- `face_recognition.face_locations(image, number_of_times_to_upsample=1, model="hog")` 返回 `(top, right, bottom, left)` 四元组列表；`hog` 是 CPU 模型，`cnn` 要 GPU。
+- 画框 `cv2.rectangle(image, (left, top), (right, bottom), (255,0,0), 2)`：OpenCV 坐标是 `(x, y)`，所以 left/right 在前、top/bottom 在后，跟 `face_locations` 的元组顺序不一样。
+- `cv2.imshow` + `cv2.waitKey(0)` 要图形界面；容器里没有 X，跑不出来（得在带桌面的环境跑）。
+- 依赖写的是 `chapt4_interfaces`，但实际接口包叫 `chapt4_interfrance`（拼错那版），名字对不上——rosdep/依赖检查会找不到，要么统一改过来，要么把包名修正。
+
+配套文件（注释原样）：
+
+[`setup.py` L9–L16](03-chapt4-service/chapt4_ws/src/demo_python_service/setup.py#L9-L16)
+
+```python
+    data_files=[
+        ('share/ament_index/resource_index/packages',
+            ['resource/' + package_name]),
+        ('share/' + package_name, ['package.xml']),
+        ('share/' + package_name+"/resource", ['resource/default.jpg']),
+        # 头------------↑目标目录------------尾     ↑要额外复制的文件的相对路径
+        #作用为在colcon build时将指定的文件复制到指定的目录下
+    ],
+```
+
+[`package.xml` L10–L11](03-chapt4-service/chapt4_ws/src/demo_python_service/package.xml#L10-L11)
+
+```xml
+  <depend>rclpy</depend>
+  <depend>chapt4_interfaces</depend>
+```
+
+自测：`data_files` 里 `('share/' + package_name + "/resource", ['resource/default.jpg'])` 这行删掉，运行 `ros2 run demo_python_service learn_face_detect` 会在哪一步失败？
