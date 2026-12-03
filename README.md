@@ -33,14 +33,19 @@
 │       ├── package.xml
 │       ├── setup.py                  # entry_points 在这里
 │       └── test/                     # ament 模板自带的三件套
-└── 02-chapt3-话题/                    # 第 3 章（3.2.1 / 3.2.2）
-    ├── README.md
-    ├── muban.py                      # 话题节点模板
-    └── topic_ws/src/demo_python_topic/
-        ├── README.md                 # 本包内阅读顺序
-        ├── demo_python_topic/        # novel_pub_node / novel_sub_node
-        ├── package.xml
-        └── setup.py
+├── 02-chapt3-话题/                    # 第 3 章（3.2.1 / 3.2.2）
+│   ├── README.md
+│   ├── muban.py                      # 话题节点模板
+│   └── topic_ws/src/demo_python_topic/
+│       ├── README.md                 # 本包内阅读顺序
+│       ├── demo_python_topic/        # novel_pub_node / novel_sub_node
+│       ├── package.xml
+│       └── setup.py
+└── 03-chapt4-service/                    # 第 4 章（4.2.1）
+    └── chapt4_ws/src/chapt4_interfrance/   # 服务接口包（ament_cmake）
+        ├── srv/FaceDetector.srv      # 请求 Image，返回数量/耗时/四个边界数组
+        ├── CMakeLists.txt            # rosidl_generate_interfaces
+        └── package.xml
 ```
 
 ## License

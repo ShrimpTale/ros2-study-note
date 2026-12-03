@@ -1,0 +1,18 @@
+#.srv文件定义一个接口，用于人脸识别
+
+#与.msg的区别：
+#.srv包含请求和响应两部分（中间用---隔开），用于双向通信
+#.msg只有数据，用于单向通信
+
+#要修改CMakeLists.txt与package.xml
+sensor_msgs/Image image 
+---
+#响应部分,服务端处理完成后返回给客户端的数据
+int16 numbeer #人脸数量
+float32 use_time #识别耗时
+
+#人脸位置,几个数组
+int32[] top
+int32[] right
+int32[] bottom
+int32[] left

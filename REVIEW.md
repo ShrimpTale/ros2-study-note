@@ -157,3 +157,22 @@
 - 角度差要归一化到 [-π, π]，否则从 179° 转到 -179° 会绕一大圈。
 
 自测：为什么角速度要用 `pose.theta` 的误差算，而不是像 3.3.1 那样写死一个常数？
+
+---
+
+## 第四章 服务
+
+### 4.2.1 · 自定义服务接口
+
+[`.../chapt4_interfrance/srv/FaceDetector.srv` L1–L18](03-chapt4-service/chapt4_ws/src/chapt4_interfrance/srv/FaceDetector.srv#L1-L18) · 18 行 · 2026-12-03
+
+**目标**：用 `.srv` 定义"人脸识别"服务：客户端发一张图，服务端回人脸数量、耗时和四个边界数组。
+
+要点：
+
+- `.srv` 是"请求 + `---` + 响应"：`---` 上面是客户端发过去的，下面是服务端返回的；`.msg` 只有单向数据，没有这两段。
+- 请求可以直接用别的包的消息类型：`sensor_msgs/Image image`；响应里 `int32[] top` 这种是数组，`numbeer` 是当时的拼写（应为 number）。
+- 定义完还要两处联动：`CMakeLists.txt` 的 `rosidl_generate_interfaces(${PROJECT_NAME} "srv/FaceDetector.srv" DEPENDENCIES sensor_msgs)`，和 `package.xml` 的 `<depend>sensor_msgs</depend>` + `<member_of_group>rosidl_interface_packages</member_of_group>`。
+- 包名 `chapt4_interfrance` 是 interface 的拼写错误；`project()`、`<name>`、`rosidl_generate_interfaces()` 三处同名，别只改一处。
+
+自测：`.srv` 里用了 `sensor_msgs/Image`，但 `package.xml` 忘了写 `<depend>sensor_msgs</depend>`，会在哪一步出问题？
