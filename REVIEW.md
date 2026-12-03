@@ -172,7 +172,38 @@
 
 - `.srv` 是"请求 + `---` + 响应"：`---` 上面是客户端发过去的，下面是服务端返回的；`.msg` 只有单向数据，没有这两段。
 - 请求可以直接用别的包的消息类型：`sensor_msgs/Image image`；响应里 `int32[] top` 这种是数组，`numbeer` 是当时的拼写（应为 number）。
-- 定义完还要两处联动：`CMakeLists.txt` 的 `rosidl_generate_interfaces(${PROJECT_NAME} "srv/FaceDetector.srv" DEPENDENCIES sensor_msgs)`，和 `package.xml` 的 `<depend>sensor_msgs</depend>` + `<member_of_group>rosidl_interface_packages</member_of_group>`。
 - 包名 `chapt4_interfrance` 是 interface 的拼写错误；`project()`、`<name>`、`rosidl_generate_interfaces()` 三处同名，别只改一处。
+
+配套文件（注释原样）：
+
+[`CMakeLists.txt` L9–L22](03-chapt4-service/chapt4_ws/src/chapt4_interfrance/CMakeLists.txt#L9-L22)
+
+```cmake
+find_package(ament_cmake REQUIRED)
+#后两个是自己添加的依赖
+find_package(sensor_msgs REQUIRED)
+find_package(rosidl_default_generators REQUIRED)
+#cmake函数，来自依赖rosidl_default_generators
+#用于转化msg等消息接口定义文件为可执行代码、
+
+rosidl_generate_interfaces(${PROJECT_NAME}
+  "srv/FaceDetector.srv"
+  #消息接口文件相对路径，可以添加多个
+  DEPENDENCIES sensor_msgs #加依赖的消息接口文件
+)
+
+#需在package.xml中声明<member_of_group>rosidl_interface_packages</member_of_group>
+```
+
+[`package.xml` L10–L15](03-chapt4-service/chapt4_ws/src/chapt4_interfrance/package.xml#L10-L15)
+
+```xml
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <member_of_group>rosidl_interface_packages</member_of_group>
+
+  <depend>sensor_msgs</depend>
+  <depend>rosidl_default_generators</depend>
+```
 
 自测：`.srv` 里用了 `sensor_msgs/Image`，但 `package.xml` 忘了写 `<depend>sensor_msgs</depend>`，会在哪一步出问题？
