@@ -222,7 +222,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
 - `face_recognition.face_locations(image, number_of_times_to_upsample=1, model="hog")` 返回 `(top, right, bottom, left)` 四元组列表；`hog` 是 CPU 模型，`cnn` 要 GPU。
 - 画框 `cv2.rectangle(image, (left, top), (right, bottom), (255,0,0), 2)`：OpenCV 坐标是 `(x, y)`，所以 left/right 在前、top/bottom 在后，跟 `face_locations` 的元组顺序不一样。
 - `cv2.imshow` + `cv2.waitKey(0)` 要图形界面；容器里没有 X，跑不出来（得在带桌面的环境跑）。
-- 依赖写的是 `chapt4_interfaces`，但实际接口包叫 `chapt4_interfrance`（拼错那版），名字对不上——rosdep/依赖检查会找不到，要么统一改过来，要么把包名修正。
+- 依赖写的是 `chapt4_interfrance`（原来误写成 `chapt4_interfaces`，2026-12-04 改正）——名字必须和接口包的 `<name>` 一致，否则 rosdep/依赖检查找不到。
 
 配套文件（注释原样）：
 
@@ -243,7 +243,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
 
 ```xml
   <depend>rclpy</depend>
-  <depend>chapt4_interfaces</depend>
+  <depend>chapt4_interfrance</depend>
 ```
 
 自测：`data_files` 里 `('share/' + package_name + "/resource", ['resource/default.jpg'])` 这行删掉，运行 `ros2 run demo_python_service learn_face_detect` 会在哪一步失败？
