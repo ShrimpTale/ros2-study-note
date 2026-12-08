@@ -171,7 +171,7 @@
 要点：
 
 - `.srv` 是"请求 + `---` + 响应"：`---` 上面是客户端发过去的，下面是服务端返回的；`.msg` 只有单向数据，没有这两段。
-- 请求可以直接用别的包的消息类型：`sensor_msgs/Image image`；响应里 `int32[] top` 这种是数组，`numbeer` 是当时的拼写（应为 number）。
+- 请求可以直接用别的包的消息类型：`sensor_msgs/Image image`；响应里 `int32[] top` 这种是数组，`number` 当时拼成过 `numbeer`（2026-12-08 改正，服务端/客户端都按 `number` 写）。
 - 包名 `chapt4_interfrance` 是 interface 的拼写错误；`project()`、`<name>`、`rosidl_generate_interfaces()` 三处同名，别只改一处。
 
 配套文件（注释原样）：
@@ -247,3 +247,36 @@ rosidl_generate_interfaces(${PROJECT_NAME}
 ```
 
 自测：`data_files` 里 `('share/' + package_name + "/resource", ['resource/default.jpg'])` 这行删掉，运行 `ros2 run demo_python_service learn_face_detect` 会在哪一步失败？
+
+---
+
+### 4.2.3 · 人脸检测服务实现
+
+[`.../demo_python_service/demo_python_service/face_detect_node.py` L1–L76](03-chapt4-service/chapt4_ws/src/demo_python_service/demo_python_service/face_detect_node.py#L1-L76) · 76 行 · 2026-12-08
+
+**目标**：把 4.2.2 的检测逻辑包成服务端——客户端发图就检测，没发就用默认图，返回人脸数量、耗时和四个坐标数组。
+
+要点：
+
+- `create_service(FaceDetector, 'face_detect', self.detect_face_callback)`：类型 / 服务名 / 回调；服务名要和客户端一致。
+- 回调签名 `(self, request, response)`：`request.image` 是 `sensor_msgs/Image`，用 `self.bridge.imgmsg_to_cv2(request.image, desired_encoding='bgr8')` 转成 OpenCV 数组。
+- 判空用字段：`if request.image.height != 0`。消息对象本身永远为真，`request.image != 0` 测的是"它是不是整数 0"，恒为真。
+- `shibie()` 只接收数组、返回 `face_locations`；`cv2.imread` 只在"没传图"的分支里用。
+- 响应要填全：`number`、`use_time`（服务端计时）、`top/right/bottom/left`；最后 `return response`。
+- 还没填的：四个数组目前是空的（画框只画在服务端内存里，响应里没带），4.2.4 客户端要画框得补上。
+
+配套文件（注释原样）：
+
+[`setup.py` L24–L30](03-chapt4-service/chapt4_ws/src/demo_python_service/setup.py#L24-L30)
+
+```python
+    entry_points={
+        'console_scripts': [
+            'learn_face_detect=demo_python_service.learn_face_detect:main',
+            'face_detect_node=demo_python_service.face_detect_node:main',
+            # <命令名> = <包名>.<模块名>:<函数名>
+        ],
+    },
+```
+
+自测：回调里为什么不能用 `if request.image:` 判断有没有图？

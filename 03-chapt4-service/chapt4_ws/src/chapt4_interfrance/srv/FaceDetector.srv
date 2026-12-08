@@ -8,7 +8,7 @@
 sensor_msgs/Image image 
 ---
 #响应部分,服务端处理完成后返回给客户端的数据
-int16 numbeer #人脸数量
+int16 number #人脸数量
 float32 use_time #识别耗时
 
 #人脸位置,几个数组
