@@ -233,7 +233,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
         ('share/ament_index/resource_index/packages',
             ['resource/' + package_name]),
         ('share/' + package_name, ['package.xml']),
-        ('share/' + package_name+"/resource", ['resource/default.jpg']),
+        ('share/' + package_name+"/resource", ['resource/default.jpg','recource/test1.jpg']),
         # 头------------↑目标目录------------尾     ↑要额外复制的文件的相对路径
         #作用为在colcon build时将指定的文件复制到指定的目录下
     ],
@@ -252,7 +252,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
 
 ### 4.2.3 · 人脸检测服务实现
 
-[`.../demo_python_service/demo_python_service/face_detect_node.py` L1–L80](03-chapt4-service/chapt4_ws/src/demo_python_service/demo_python_service/face_detect_node.py#L1-L80) · 80 行 · 2026-12-10
+[`.../demo_python_service/demo_python_service/face_detect_node.py` L1–L89](03-chapt4-service/chapt4_ws/src/demo_python_service/demo_python_service/face_detect_node.py#L1-L89) · 89 行 · 2026-12-11
 
 **目标**：把 4.2.2 的检测逻辑包成服务端——客户端发图就检测，没发就用默认图，返回人脸数量、耗时和四个坐标数组。
 
@@ -265,6 +265,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
 - 响应要填全：`number`、`use_time`（服务端计时）、`top/right/bottom/left`；最后 `return response`。
 - 四个数组从 `face_locations` 拆出来：`response.top = [l[0] for l in face_locations]`，`right/bottom/left` 同理，长度和 `number` 一致。
 - 服务端不画框：`shibie()` 只返回坐标，画框交给客户端（响应里没有图片字段，画了也没人看）。
+- 这两个识别参数后来改成了 ROS 2 参数（可在运行时改），见 4.4.1。
 
 配套文件（注释原样）：
 
@@ -302,3 +303,46 @@ rosidl_generate_interfaces(${PROJECT_NAME}
 - `send_request(self, image)` 的 `image` 形参实际没用到（函数里用的是 `self.image`），`main` 里传 `node.image` 只是凑参数。
 
 自测：去掉 `wait_for_service` 会怎样？`spin_until_future_complete` 又解决了什么问题？
+
+---
+
+### 4.4.1 · 参数声明与设置
+
+[`.../face_detect_node.py` L27–L38](03-chapt4-service/chapt4_ws/src/demo_python_service/demo_python_service/face_detect_node.py#L27-L38) · 89 行 · 2026-12-11
+
+**目标**：把原来写死的两个识别参数改成 ROS 2 参数——运行时能改、启动时能传，不用改代码重编。
+
+要点：
+
+- `declare_parameter('名字', 默认值)` 声明参数并给默认值；`get_parameter('名字').value` 取出当前值存到 `self.xxx`，`shibie()` 里的用法一行没改。
+- 运行时改：`ros2 param set /face_detect_node model cnn`（节点在跑才生效）。
+- 启动时传：`ros2 run demo_python_service face_detect_node --ros-args -p model:=cnn -p number_of_times_to_upsample:=2`。
+- 参数是**节点级**的，`ros2 param list` 能列出来；这里声明的两个在服务端节点 `face_detect_node` 名下。
+
+**和上一课的关系**：4.2.3 里这两行是普通属性、值写死在 `__init__`：
+
+```python
+self.number_of_times_to_upsample = 1
+self.model = "hog"
+```
+
+想换模型只能改源码再 `colcon build`。这一课把"值从代码里写死"换成"值从参数服务器来"：属性还在、`shibie()` 不动，但 `model` 可以运行时 `ros2 param set`，也可以在启动命令里用 `-p` 指定。换句话说，4.2.3 解决"服务能不能跑"，4.4.1 解决"参数能不能不重编就改"。
+
+配套（注释原样）：
+
+```python
+        #self.number_of_times_to_upsample = 1
+        #self.model = "hog"
+        # 旧：把识别部分中的参数写成FaceDetectNode类的属性，方便后续修改
+        
+        # 新：把参数声明为ros2参数
+        #这样可以实时用ros2 param set xxx xxx修改参数而不修改代码
+        #启动时也可以 --ros-args -p xxx:=xxx 直接以指定参数启动
+        self.declare_parameter('number_of_times_to_upsample',1)# ←这个是默认值
+        self.declare_parameter('model','hog')
+        #获取参数
+        self.number_of_times_to_upsample = self.get_parameter('number_of_times_to_upsample').value
+        self.model = self.get_parameter('model').value
+```
+
+自测：`declare_parameter` 已经给了默认值，为什么还要 `get_parameter(...).value` 再赋给 `self.xxx` 一次？

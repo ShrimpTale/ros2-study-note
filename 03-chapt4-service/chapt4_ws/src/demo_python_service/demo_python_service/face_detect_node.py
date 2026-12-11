@@ -24,9 +24,18 @@ class FaceDetectNode(Node):
         self.bridge = CvBridge()
         # 准备好接口转换图片格式
 
-        self.number_of_times_to_upsample = 1
-        self.model = "hog"
-        # 把识别部分中的参数写成FaceDetectNode类的属性，方便后续修改
+        #self.number_of_times_to_upsample = 1
+        #self.model = "hog"
+        # 旧：把识别部分中的参数写成FaceDetectNode类的属性，方便后续修改
+        
+        # 新：把参数声明为ros2参数
+        #这样可以实时用ros2 param set xxx xxx修改参数而不修改代码
+        #启动时也可以 --ros-args -p xxx:=xxx 直接以指定参数启动
+        self.declare_parameter('number_of_times_to_upsample',1)# ←这个是默认值
+        self.declare_parameter('model','hog')
+        #获取参数
+        self.number_of_times_to_upsample = self.get_parameter('number_of_times_to_upsample').value
+        self.model = self.get_parameter('model').value
 
     def shibie(self,image):
         #learn_face_detect.py中的识别部分，去掉了显示图片的部分，改为函数形式

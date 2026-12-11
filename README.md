@@ -41,7 +41,7 @@
 │       ├── demo_python_topic/        # novel_pub_node / novel_sub_node
 │       ├── package.xml
 │       └── setup.py
-└── 03-chapt4-service/                    # 第 4 章（4.2.1–4.2.4）
+└── 03-chapt4-service/                    # 第 4 章（4.2.1–4.2.4 / 4.4.1）
     └── chapt4_ws/src/
         ├── chapt4_interfrance/          # 服务接口包（ament_cmake）
         │   ├── srv/FaceDetector.srv     # 请求 Image，返回数量/耗时/四个边界数组
