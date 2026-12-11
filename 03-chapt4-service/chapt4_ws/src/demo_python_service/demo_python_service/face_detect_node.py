@@ -35,15 +35,15 @@ class FaceDetectNode(Node):
         #传进来的就是图片数据，不需要再用cv2.imread()读取
         global face_locations
         face_locations = face_recognition.face_locations(image, number_of_times_to_upsample=self.number_of_times_to_upsample, model=self.model)
-        for top, right, bottom, left in face_locations:
-            cv2.rectangle(image, (left, top), (right, bottom), (255, 0, 0), 2)
         return face_locations
 
     def detect_face_callback(self, request, response):
             #                         ↑请求     ↑响应
-        if request.image.height != 0: #有新图片传入,判断大小
+        if request.image.height != 0 and request.image.width != 0: #有新图片传入,判断大小
             #        ↑image是.srv里定义的图片类型
+            #python里与逻辑是 and ，不是c里的 &&
             cv_image = self.bridge.imgmsg_to_cv2(request.image,desired_encoding='bgr8')
+            #如果有新图片就用之
 
         else: #如果没有传入图片数据，就用默认图片
             cv_image = cv2.imread(os.path.join(get_package_share_directory('demo_python_service'), 'resource/default.jpg'))
@@ -55,11 +55,15 @@ class FaceDetectNode(Node):
         response.use_time = time.time() - start_time
         # 计算识别耗时            ↑当前时间   -   ↑开始时间
         response.number = len(face_locations)
-        # 列出识别到的人脸数量
+        # 列出识别到的人脸数量 ↑len：字段长度
         
-        for top, right, bottom, left in face_locations:
-                cv2.rectangle(cv_image, (left, top), (right, bottom), (255, 0, 0), 2)
-        #画框
+        response.top    = [l[0] for l in face_locations]
+        response.right  = [l[1] for l in face_locations]
+        response.bottom = [l[2] for l in face_locations]
+        response.left   = [l[3] for l in face_locations]
+        # 对face_locations里的所有数组（遍历到第l个）,把每个数组里第l[x]个元素拿出来，单独放进最前面的数组a
+        #人话：把大的里每个里第[]个拿出来组个新的
+        #注：准确来说不是数组，这里出于便于理解目的
         
         return response
 

@@ -12,7 +12,7 @@ def main():
     # 获取图片的绝对路径
     #       ↓
     default_image_path = os.path.join(get_package_share_directory('demo_python_service'), 'resource/default.jpg')
-    # 通过os.path.join()方法拼接路径，防止报错
+    # 通过os.path.join()方法拼接路径，防止报错sszx
 
     image = cv2.imread(default_image_path)
     #用cv2读取图片，得到图像数据，包含图像的像素信息，图像的宽高等信息

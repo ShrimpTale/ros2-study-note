@@ -252,7 +252,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
 
 ### 4.2.3 · 人脸检测服务实现
 
-[`.../demo_python_service/demo_python_service/face_detect_node.py` L1–L76](03-chapt4-service/chapt4_ws/src/demo_python_service/demo_python_service/face_detect_node.py#L1-L76) · 76 行 · 2026-12-08
+[`.../demo_python_service/demo_python_service/face_detect_node.py` L1–L80](03-chapt4-service/chapt4_ws/src/demo_python_service/demo_python_service/face_detect_node.py#L1-L80) · 80 行 · 2026-12-10
 
 **目标**：把 4.2.2 的检测逻辑包成服务端——客户端发图就检测，没发就用默认图，返回人脸数量、耗时和四个坐标数组。
 
@@ -260,10 +260,11 @@ rosidl_generate_interfaces(${PROJECT_NAME}
 
 - `create_service(FaceDetector, 'face_detect', self.detect_face_callback)`：类型 / 服务名 / 回调；服务名要和客户端一致。
 - 回调签名 `(self, request, response)`：`request.image` 是 `sensor_msgs/Image`，用 `self.bridge.imgmsg_to_cv2(request.image, desired_encoding='bgr8')` 转成 OpenCV 数组。
-- 判空用字段：`if request.image.height != 0`。消息对象本身永远为真，`request.image != 0` 测的是"它是不是整数 0"，恒为真。
+- 判空用字段：`if request.image.height != 0 and request.image.width != 0`。消息对象本身永远为真，`request.image != 0` 测的是"它是不是整数 0"，恒为真。
 - `shibie()` 只接收数组、返回 `face_locations`；`cv2.imread` 只在"没传图"的分支里用。
 - 响应要填全：`number`、`use_time`（服务端计时）、`top/right/bottom/left`；最后 `return response`。
-- 还没填的：四个数组目前是空的（画框只画在服务端内存里，响应里没带），4.2.4 客户端要画框得补上。
+- 四个数组从 `face_locations` 拆出来：`response.top = [l[0] for l in face_locations]`，`right/bottom/left` 同理，长度和 `number` 一致。
+- 服务端不画框：`shibie()` 只返回坐标，画框交给客户端（响应里没有图片字段，画了也没人看）。
 
 配套文件（注释原样）：
 
@@ -280,3 +281,24 @@ rosidl_generate_interfaces(${PROJECT_NAME}
 ```
 
 自测：回调里为什么不能用 `if request.image:` 判断有没有图？
+
+---
+
+### 4.2.4 · 人脸检测客户端
+
+[`.../demo_python_service/demo_python_service/face_detect_client_node.py` L1–L75](03-chapt4-service/chapt4_ws/src/demo_python_service/demo_python_service/face_detect_client_node.py#L1-L75) · 75 行 · 2026-12-11
+
+**目标**：客户端读一张图，转成 `sensor_msgs/Image` 发给 `face_detect` 服务，拿回数量/耗时/四个数组，再在本地画框显示。
+
+要点：
+
+- `create_client(FaceDetector, 'face_detect')`：类型 + 服务名，名字必须和服务端 `create_service` 里的完全一致。
+- 发之前先等：`while not self.client.wait_for_service(timeout_sec=1.0)`；不写的话服务端没起来时请求会直接失败。
+- `request.image = self.bridge.cv2_to_imgmsg(self.image, encoding='bgr8')`：本地 numpy 图 → ROS `Image`，和服务端 `imgmsg_to_cv2` 是反过程。
+- `call_async` 返回 `future`；`rclpy.spin_until_future_complete(self, future)` 等结果，`future.result()` 拿 `response`。
+- 画框顺序是 `(left, top)`、`(right, bottom)`，和 `face_locations` 的 `(top, right, bottom, left)` 顺序不一样，别照抄。
+- 客户端还没注册进 `setup.py`，现在靠文件末尾的 `if __name__ == '__main__': main()`，直接 `python3 face_detect_client_node.py` 跑。
+- `cv2.imshow` 要图形界面；容器里没有，跑之前把 `show_response` 末尾那两句注释掉，或到带桌面的环境跑。
+- `send_request(self, image)` 的 `image` 形参实际没用到（函数里用的是 `self.image`），`main` 里传 `node.image` 只是凑参数。
+
+自测：去掉 `wait_for_service` 会怎样？`spin_until_future_complete` 又解决了什么问题？

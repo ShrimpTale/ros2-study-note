@@ -41,7 +41,7 @@
 │       ├── demo_python_topic/        # novel_pub_node / novel_sub_node
 │       ├── package.xml
 │       └── setup.py
-└── 03-chapt4-service/                    # 第 4 章（4.2.1–4.2.3）
+└── 03-chapt4-service/                    # 第 4 章（4.2.1–4.2.4）
     └── chapt4_ws/src/
         ├── chapt4_interfrance/          # 服务接口包（ament_cmake）
         │   ├── srv/FaceDetector.srv     # 请求 Image，返回数量/耗时/四个边界数组
@@ -50,6 +50,7 @@
         └── demo_python_service/         # 人脸检测（ament_python）
             ├── demo_python_service/learn_face_detect.py
             ├── demo_python_service/face_detect_node.py   # 4.2.3 服务端
+            ├── demo_python_service/face_detect_client_node.py   # 4.2.4 客户端
             ├── resource/default.jpg     # 待检测的图，setup.py 的 data_files 拷进 share
             ├── setup.py                 # console_scripts + data_files
             └── package.xml

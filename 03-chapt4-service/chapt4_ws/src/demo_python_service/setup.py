@@ -10,7 +10,7 @@ setup(
         ('share/ament_index/resource_index/packages',
             ['resource/' + package_name]),
         ('share/' + package_name, ['package.xml']),
-        ('share/' + package_name+"/resource", ['resource/default.jpg']),
+        ('share/' + package_name+"/resource", ['resource/default.jpg','recource/test1.jpg']),
         # 头------------↑目标目录------------尾     ↑要额外复制的文件的相对路径
         #作用为在colcon build时将指定的文件复制到指定的目录下
     ],
