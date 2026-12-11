@@ -222,13 +222,11 @@ rosidl_generate_interfaces(${PROJECT_NAME}
 - `face_recognition.face_locations(image, number_of_times_to_upsample=1, model="hog")` 返回 `(top, right, bottom, left)` 四元组列表；`hog` 是 CPU 模型，`cnn` 要 GPU。
 - 画框 `cv2.rectangle(image, (left, top), (right, bottom), (255,0,0), 2)`：OpenCV 坐标是 `(x, y)`，所以 left/right 在前、top/bottom 在后，跟 `face_locations` 的元组顺序不一样。
 - `cv2.imshow` + `cv2.waitKey(0)` 要图形界面；容器里没有 X，跑不出来（得在带桌面的环境跑）。
-- 想换成自己的照片：把文件放进 `resource/`，在 `setup.py` 的 `data_files` 里登记（或直接替换 `default.jpg`）；
-  登记了不存在的文件会让 `colcon build` 直接失败（`recource/test1.jpg` 那行就是这么被注释掉的）。
 - 依赖写的是 `chapt4_interfrance`（原来误写成 `chapt4_interfaces`，2026-12-04 改正）——名字必须和接口包的 `<name>` 一致，否则 rosdep/依赖检查找不到。
 
 配套文件（注释原样）：
 
-[`setup.py` L9–L19](03-chapt4-service/chapt4_ws/src/demo_python_service/setup.py#L9-L19)
+[`setup.py` L9–L16](03-chapt4-service/chapt4_ws/src/demo_python_service/setup.py#L9-L16)
 
 ```python
     data_files=[
@@ -236,9 +234,6 @@ rosidl_generate_interfaces(${PROJECT_NAME}
             ['resource/' + package_name]),
         ('share/' + package_name, ['package.xml']),
         ('share/' + package_name+"/resource", ['resource/default.jpg']),
-        # 实际使用时把待处理的照片放进 resource/，再把文件名加进上面的列表（或直接替换 default.jpg）
-        # 下面这行是当时图还没放就登记的写法，recource 拼错且文件不存在，会让 build 失败，先注释掉
-        #('share/' + package_name+"/resource", ['resource/default.jpg','recource/test1.jpg']),
         # 头------------↑目标目录------------尾     ↑要额外复制的文件的相对路径
         #作用为在colcon build时将指定的文件复制到指定的目录下
     ],
@@ -273,7 +268,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
 
 配套文件（注释原样）：
 
-[`setup.py` L27–L33](03-chapt4-service/chapt4_ws/src/demo_python_service/setup.py#L27-L33)
+[`setup.py` L24–L30](03-chapt4-service/chapt4_ws/src/demo_python_service/setup.py#L24-L30)
 
 ```python
     entry_points={
